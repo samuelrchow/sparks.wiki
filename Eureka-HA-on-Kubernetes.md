@@ -1,5 +1,6 @@
 Verified yaml for Eureka HA.
-```apiVersion: v1
+```
+apiVersion: v1
 kind: ConfigMap
 metadata:
   name: eureka-cm
@@ -88,4 +89,5 @@ spec:
             port: 8761
           initialDelaySeconds: 30
           periodSeconds: 10
-          timeoutSeconds: 5 ```
+          timeoutSeconds: 5
+```
