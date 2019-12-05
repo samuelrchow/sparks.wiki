@@ -1,5 +1,5 @@
 Verified yaml for Eureka HA.
-```
+```yaml
 apiVersion: v1
 kind: ConfigMap
 metadata:
