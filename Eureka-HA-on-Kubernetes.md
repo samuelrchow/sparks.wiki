@@ -88,4 +88,4 @@ spec:
             port: 8761
           initialDelaySeconds: 30
           periodSeconds: 10
-          timeoutSeconds: 5```
+          timeoutSeconds: 5 ```
