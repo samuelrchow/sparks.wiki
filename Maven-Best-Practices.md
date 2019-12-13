@@ -17,8 +17,11 @@ Maven的设计坚持“约定优于配置”的原则，提供了很多默认的
 * 所有的依赖都要指定版本；
 * 所有依赖放在parent的DependencyManagement中统一配置，但是不要指定scope。
 * 最小化对snapshot版本的依赖；
+* 发布的制品不可依赖任何的snapshot。
+* 定义snapshot仓库的更新策略<updatePolicy>daily</updatePolicy>；
 * 谨慎使用多模块项目；
 * 多模块项目的划分应从业务角度来考虑；
+* 指定plugin的版本；
 ### 构建
 * 优先使用默认目录结构
 ```
@@ -38,3 +41,29 @@ target
 ...
 ```
 * 不必每次构建都要clean，强烈建议在push前一定要加上clean；
+* 定义尽可能少的<repository>，并依优先级排列；
+* 如果对构建使用的缓存jar包很敏感，指定项目的特别路径：Dmaven.repo.local=xxxx；
+* 在settings.xml中定义<interactiveMode>false</interactiveMode>，或者在命令行中添加-B参数，可以有效减少日志输出。
+
+## 其它项
+* 变量定义可读性强，例如spring.version, jdk.version；
+* 适当的注释让pom更可读；
+* 利用profile降低命令的复杂度；
+```
+<profiles>
+    <profile>
+        <id>quick</id>
+        <properties>
+            <maven.test.skip>true</maven.test.skip>
+        </properties>
+    </profile>
+    <profile>
+        <id>debug</id>
+        <!-- TODO: Include debug symbols in compilation -->
+        <!-- TODO: Skip JavaScript and CSS minification -->
+    </profile>
+</profiles>
+```
+```
+mvn install -Pquick -Pdebug
+```
