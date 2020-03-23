@@ -279,5 +279,5 @@ public class PartitioningRabbitDemoApplication {
 }
 ```
 ## 参考
-Spring Cloud Stream官方文档：https://cloud.spring.io/spring-cloud-static/spring-cloud-stream/current/reference/html/index.html。
+Spring Cloud Stream官方文档：https://cloud.spring.io/spring-cloud-static/spring-cloud-stream/current/reference/html/index.html。  
 Spring Cloud Stream sample code: https://github.com/spring-cloud/spring-cloud-stream-samples。
