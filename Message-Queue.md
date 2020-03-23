@@ -66,14 +66,133 @@ Partition 是物理上的概念，每个 Topic 包含一个或多个 Partition.
 * 多stage的流水线Stream数据处理 ，并且流水线生成实时数据流程图。
 * 相同的消息被多个消费者处理
 * 高吞吐(>100K/s)
-# 对比
-Kafka独有的数据存储和实时流处理特性，RabbitMQ并不具备相应的功能，这里仅针对Kafka和RabbitMQ的消息队列的特性做对比。
+# 对比  
+RabbitMQ和Kafka都有自身的优点和缺点，从多个维度对比两者，让我们可以更清晰理解两者的优劣势，易于判断谁更适合你的业务，使用时需要规避的风险。  
+Kafka独有的数据存储和实时流处理特性，RabbitMQ并不具备相应的功能，这里仅针对Kafka和RabbitMQ的消息队列的特性做对比。  
+* 协议  
+RabbitMQ支持多种消息协议，AMQP/MQTT/STOMP，默认实现AMQP 0-9-1，这意味着可以随时被实现相同协议的消息队列组件替换。同时，也可以适用于多种场景。Kafka则使用了自身协议，目前为止不存在可以被替换的情况。  
+* 分布式  
+Kafka从最初开始就是分布式架构，天然支持数据分区，多副本存储，但是集群状态需要ZK来协调管理。RabbitMQ支持集群，多副本存储，或者单副本存储，多节点访问。另外还有Federation和Shovel等模式，提供更多选项。  
+* PUSH or PULL  
+默认情况下，RabbitMQ将消息push到消费者，小心设置prefetch limit有时相当重要。RabbitMQ也支持pull模式，不过这不是它的强项，我们推荐不要使用它。Kafka使用的是pull模型，消费者从offset批量读取数据。  
+* 伸缩性  
+两者都支持以不同方式扩容，比如调整消费者的能力，Broker的能力，更多的节点。在使用RabbitMQ时，如果消息的生产远远超过消费的速率，当达到百万级别的消息无法及时被消费，最终RabbitMQ会溢出并挂掉。这时增加消费者的实例，可以有效缓解RabbitMQ的压力，生产高峰过后，再缩减消费者的实例。对于Kafka来讲，需要开始就设计好topic patition，消费者的的扩缩容并不影响Kafka的吞吐量。  
+我们再来看Broker的伸缩能力，更多的节点并不能总是提高RabbitMQ的性能，简单的办法是为单个节点配备更多的CPU和内存。而Kafka在设计之初就强调了水平伸缩的能力，更多的节点和更多的partition都意味着更好的性能，更轻松的在线扩容。
+* 路由  
+RabbitMQ提供多种路由方式，direct, topic, fanout, and header exchanges。不需要额外的代码，简单的配置就可以实现更复杂的路由规则。本质上是Routing Key来决定路由规则，direct是单值完全匹配，topic是单值复杂匹配，Fanout是忽略Routing Key默认都匹配，Headers是忽略Routing Key，由多个Argument组合匹配。  
+Kafka不直接支持路由，topics以固定的顺序被分拆到不同的partition上。可以通过Consumer Group和Topic来实现路由，即consumer group订阅topic的不同的offsets。Kafka streams支持动态路由，可以实现类似的功能。  
+* 可靠性  
+RabbitMQ设计之初就强调严格的可靠性，消息的接收、发送和消费完成之后的删除都有完整的语义支持，这也在性能上付出了相当大的代价。Kafka则使用更宽松的设计原则，消息的传输保障机制分为三类：at most once(消息有丢失), at least once(消息有重复)和exactly once，中期exactly once支持得并不友好
+* 消息确认  
+Ack是通信进程发送的确认信号，例如已经发送或处理的收据。在生产环节，RabbitMQ和Kafka都支持生产者的确认，确保消息已经发送到Broker。在消费环节，Broker需要确认消息是否已经被接收或处理，这时，客户端可以在接收后发送ack，或者处理完成后发送。  
+RabbitMQ可以在发送完成后自行确认，也可以等待消费者手动发送ack。同时，也支持消费者在处理失败时 nack (negative acknowledgement)，将消息返回到最初的队列。  
+Kafka为partition中的每条消息维护offset，committed position就是最后的offset，会被保存。消费者失败并重启后会恢复到这个offset。Kafka的消费者可以周期性提交offset，也可以手动提交。
+* 消息存储  
+RabbitMQ可配置是否做持久化，包括Exchange是否持久化，Queue是否持久化。持久化选项会对性能产生负面的影响，尤其是消息堆积严重时，可能会导致RabbitMQ宕机。而Kafka则持久化所有消息，通过分区合理规划存储和消费。同时采用顺序写入磁盘的方式来存储消息，使用Linux的sendfile来提高消息读取的效率，所以，即使存储的消息不断增长，也不影响Kafka的性能。  
+RabbitMQ的消息在消费完之后，会从队列中删除（手动或自动）。而Kafka则根据存储的消息体积和时间来判断在什么时机删除消息。  
+* 分区  
+RabbitMQ不存在分区的概念，这也是RabbitMQ的性能瓶颈之一。RabbitMQ的插件Sharding，通过简单的手段模仿了Partition的概念。
+
 # Spring Cloud Stream
 ## Programming Model
-### Binder
-### Binding
-### Message
+Spring Cloud Stream已经为典型的消息交换契约提供了绑定接口，其中包括：
+* Sink：通过提供消费消息的目的地来标识消息消费者的契约。
+* Source：通过提供将生成的消息发送到的destination，来标识消息生产者的契约。
+* Processor：通过暴露两个使用和产生消息的destination，封装了Sink和Source契约。
+### Binder  
+Binder是负责与外部消息传递系统集成的组件，提供必要的配置和实现以促进与外部消息传递系统的集成。这种集成负责连接，委派和与生产者和消费者之间的消息路由，数据类型转换，用户代码调用等等。
+### Binding  
+Binding是外部消息系统和应用程序之间的桥梁，应用程序就是消息的生产者和消费者。
+### Message  
+生产者和消费者使用的规范数据结构。  
+### 消息生产与消费
+Spring Cloud Stream 2.1开始提供Function定义的消息处理和发送功能，3.0开始强烈推荐使用，目前依然支持注解标记生产者和消费者。通过引入Spring Cloud Function，利用java.util.function.Supplier(Source),Consumer(Sink),Function(Processor)分别实现相应的功能。  
 ### Event Routing
+在Spring Cloud Stream中，Event Routing描述的是两种能力，一种是将event路由到某个特定的订阅者，一种是将某个订阅者产生的事件路由到特定的destination。
+#### Route To  
+* header  
+通过设置spring.cloud.stream.function.routing.enabled=true，或者设置了spring.cloud.function.routing-expression，就可以通过在消息头中定义spring.cloud.function.definitionz或spring.cloud.function.routing-expression来路由消息到不同的consumer function。
+```java
+@SpringBootApplication
+public class SampleApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(SampleApplication.class,
+                       "--spring.cloud.stream.function.routing.enabled=true");
+	}
+
+	@Bean
+	public Consumer<String> even() {
+		return value -> {
+			System.out.println("EVEN: " + value);
+		};
+	}
+
+	@Bean
+	public Consumer<String> odd() {
+		return value -> {
+			System.out.println("ODD: " + value);
+		};
+    }
+}
+```
+* application.properties  
+在application.properties中设置spring.cloud.function.routing-expression 和/或 spring.cloud.function.definition来确定路由到哪个consumer function。
+```java
+@SpringBootApplication
+public class RoutingStreamApplication {
+
+  public static void main(String[] args) {
+      SpringApplication.run(RoutingStreamApplication.class,
+	  "--spring.cloud.function.routing-expression="
+	  + "T(java.lang.System).nanoTime() % 2 == 0 ? 'even' : 'odd'");
+  }
+  @Bean
+  public Consumer<Integer> even() {
+    return value -> System.out.println("EVEN: " + value);
+  }
+
+  @Bean
+  public Consumer<Integer> odd() {
+    return value -> System.out.println("ODD: " + value);
+  }
+}
+```
+#### Routing FROM Consumer
+Spring Cloud Stream允许应用将消息发送到动态绑定的destination，有两种方法可以实现。  
+* BinderAwareChannelResolver  
+BinderAwareChannelResolver是一个特殊的Bean，由Framework自动注册。你可以autoware这个Bean到你的程序里，在运行时态解析destination，路由消息到指定的输出destination。spring.cloud.stream.dynamicDestinations可以定义白名单，限制路由的destination。
+```java
+@SpringBootApplication
+@Controller
+public class SourceWithDynamicDestination {
+
+    @Autowired
+    private BinderAwareChannelResolver resolver;
+
+    @RequestMapping(value="/{target}")
+	@ResponseStatus(HttpStatus.ACCEPTED)
+	public void send(@RequestBody String body, @PathVariable("target") String target){
+		resolver.resolveDestination(target).send(new GenericMessage<String>(body));
+	}
+}
+```
+* spring.cloud.stream.sendto.destination  
+我们也可以通过消息header设置spring.cloud.stream.sendto.destination，路由消息到指定的destination。
+```java
+@SpringBootApplication
+@Controller
+public class SourceWithDynamicDestination {
+
+    @Bean
+	public Function<String, Message<String>> destinationAsPayload() {
+		return value -> {
+			return MessageBuilder.withPayload(value)
+				.setHeader("spring.cloud.stream.sendto.destination", value).build();};
+	}
+}
+```
+
 ### Partition
 ## RabbitMQ示例
 ### Message-driven(Asynchronous)
@@ -89,4 +208,5 @@ Kafka独有的数据存储和实时流处理特性，RabbitMQ并不具备相应�
 RabbitMQ官方网站：https://www.rabbitmq.com。  
 Kafka官方网站：https://kafka.apache.org。  
 Spring Cloud Stream官方文档：https://cloud.spring.io/spring-cloud-static/spring-cloud-stream/current/reference/html/index.html。  
-Spring Cloud Stream sample code: https://github.com/spring-cloud/spring-cloud-stream-samples。
+Spring Cloud Stream sample code: https://github.com/spring-cloud/spring-cloud-stream-samples。  
+CloudAMQP blog: https://www.cloudamqp.com/blog/index.html。
