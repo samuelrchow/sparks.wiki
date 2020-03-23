@@ -109,7 +109,7 @@ Binding是外部消息系统和应用程序之间的桥梁，应用程序就是�
 Spring Cloud Stream 2.1开始提供Function定义的消息处理和发送功能，3.0开始强烈推荐使用，目前依然支持注解标记生产者和消费者。通过引入Spring Cloud Function，利用java.util.function.Supplier(Source),Consumer(Sink),Function(Processor)分别实现相应的功能。  
 ### Event Routing
 在Spring Cloud Stream中，Event Routing描述的是两种能力，一种是将event路由到某个特定的订阅者，一种是将某个订阅者产生的事件路由到特定的destination。
-#### Route To  
+#### Route TO  
 * header  
 通过设置spring.cloud.stream.function.routing.enabled=true，或者设置了spring.cloud.function.routing-expression，就可以通过在消息头中定义spring.cloud.function.definitionz或spring.cloud.function.routing-expression来路由消息到不同的consumer function。
 ```java
