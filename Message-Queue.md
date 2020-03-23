@@ -195,14 +195,7 @@ public class SourceWithDynamicDestination {
 
 ### 错误处理
 针对错误发生，Spring Cloud Stream提供了几种灵活的机制来处理它们。需要注意的是，这依赖于binder的实现，及底层消息中间件的能力。当有错误出现时，Spring Cloud Stream首先会重试（默认3次），依赖于Spring Retry库和reactive API的RetryBackOff能力。如果最终有异常抛出，会一路传播到消息中间件，由其确定如何处理：或者丢弃，或者重新入队，或者发送到DLQ
-## RabbitMQ示例
-### Message-driven(Asynchronous)
-### Poll(Synchronous)
-### Direct, Header, Fanout
-### Reactive
-### Consumer Scaling
-### Trigger by external event
-### Partition
+
 ## Kafka示例
 
 # 参考  
