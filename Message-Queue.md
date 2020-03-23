@@ -88,7 +88,7 @@ Ack是通信进程发送的确认信号，例如已经发送或处理的收据�
 RabbitMQ可以在发送完成后自行确认，也可以等待消费者手动发送ack。同时，也支持消费者在处理失败时 nack (negative acknowledgement)，将消息返回到最初的队列。  
 Kafka为partition中的每条消息维护offset，committed position就是最后的offset，会被保存。消费者失败并重启后会恢复到这个offset。Kafka的消费者可以周期性提交offset，也可以手动提交。
 * 消息存储  
-RabbitMQ可配置是否做持久化，包括Exchange是否持久化，Queue是否持久化。持久化选项会对性能产生负面的影响，尤其是消息堆积严重时，可能会导致RabbitMQ宕机。而Kafka则持久化所有消息，通过分区合理规划存储和消费。同时采用顺序写入磁盘的方式来存储消息，使用Linux的sendfile来提高消息读取的效率，所以，即使存储的消息不断增长，也不影响Kafka的性能。  
+RabbitMQ可配置是否持久化消息，持久化选项会对性能产生负面的影响，尤其是消息堆积严重时，可能会导致RabbitMQ宕机。而Kafka则持久化所有消息，通过分区合理规划存储和消费。同时采用顺序写入磁盘的方式来存储消息，使用Linux的sendfile来提高消息读取的效率，所以，即使存储的消息不断增长，也不影响Kafka的性能。  
 RabbitMQ的消息在消费完之后，会从队列中删除（手动或自动）。而Kafka则根据存储的消息体积和时间来判断在什么时机删除消息。  
 * 分区  
 RabbitMQ不存在分区的概念，这也是RabbitMQ的性能瓶颈之一。RabbitMQ的插件Sharding，通过简单的手段模仿了Partition的概念。
@@ -196,7 +196,6 @@ public class SourceWithDynamicDestination {
 ### 错误处理
 针对错误发生，Spring Cloud Stream提供了几种灵活的机制来处理它们。需要注意的是，这依赖于binder的实现，及底层消息中间件的能力。当有错误出现时，Spring Cloud Stream首先会重试（默认3次），依赖于Spring Retry库和reactive API的RetryBackOff能力。如果最终有异常抛出，会一路传播到消息中间件，由其确定如何处理：或者丢弃，或者重新入队，或者发送到DLQ
 
-## Kafka示例
 
 # 参考  
 RabbitMQ官方网站：https://www.rabbitmq.com。  
