@@ -84,3 +84,9 @@ Kafka独有的数据存储和实时流处理特性，RabbitMQ并不具备相应�
 ### Trigger by external event
 ### Partition
 ## Kafka示例
+
+# 参考  
+RabbitMQ官方网站：https://www.rabbitmq.com。  
+Kafka官方网站：https://kafka.apache.org。  
+Spring Cloud Stream官方文档：https://cloud.spring.io/spring-cloud-static/spring-cloud-stream/current/reference/html/index.html。  
+Spring Cloud Stream sample code: https://github.com/spring-cloud/spring-cloud-stream-samples。
