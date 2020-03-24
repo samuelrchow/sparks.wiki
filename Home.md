@@ -1,3 +1,3 @@
 Welcome to the sparks wiki!
 
-This a tech wiki.
+A tech wiki.
