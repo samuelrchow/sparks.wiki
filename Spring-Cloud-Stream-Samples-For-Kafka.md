@@ -73,4 +73,7 @@ public class MultipleFunctionsApplication {
 
 }
 ```
-## 
+## Asynchronous
+## Partition
+## Consumer Group
+## Concurrency
