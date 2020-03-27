@@ -205,3 +205,4 @@ Spring Cloud Stream sample code: https://github.com/spring-cloud/spring-cloud-st
 CloudAMQP blog: https://www.cloudamqp.com/blog/index.html。  
 Confluent blog: https://www.confluent.io/blog。
 Stackoverflow: https://stackoverflow.com/questions/38024514/understanding-kafka-topics-and-partitions。
+Kafka listener explained: https://rmoff.net/2018/08/02/kafka-listeners-explained。
