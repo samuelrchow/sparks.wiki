@@ -203,6 +203,6 @@ Kafka官方网站：https://kafka.apache.org。
 Spring Cloud Stream官方文档：https://cloud.spring.io/spring-cloud-static/spring-cloud-stream/current/reference/html/index.html。  
 Spring Cloud Stream sample code: https://github.com/spring-cloud/spring-cloud-stream-samples。  
 CloudAMQP blog: https://www.cloudamqp.com/blog/index.html。  
-Confluent blog: https://www.confluent.io/blog。
-Stackoverflow: https://stackoverflow.com/questions/38024514/understanding-kafka-topics-and-partitions。
+Confluent blog: https://www.confluent.io/blog。  
+Stackoverflow: https://stackoverflow.com/questions/38024514/understanding-kafka-topics-and-partitions。  
 Kafka listener explained: https://rmoff.net/2018/08/02/kafka-listeners-explained。
