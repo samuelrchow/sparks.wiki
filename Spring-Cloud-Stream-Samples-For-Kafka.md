@@ -73,8 +73,7 @@ public class MultipleFunctionsApplication {
 
 }
 ```
-## Partition
-### Producer
+## Producer
 ```yaml
 spring:
   cloud:
@@ -123,7 +122,7 @@ public class PartitioningProducerApplication {
 	}
 }
 ```
-### Consumer Group
+## Consumer Group
 ```yaml
 spring:
   cloud:
